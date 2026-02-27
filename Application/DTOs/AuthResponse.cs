@@ -1,0 +1,15 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Application.DTOs
+{
+    public class AuthResponse
+    {
+        public string Token { get; set; } = default!;
+        public int AgentId { get; set; }
+        public string Email { get; set; } = default!;
+    }
+}
