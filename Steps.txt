@@ -1,0 +1,220 @@
+﻿Chandni Backend Assignment – Hotel Booking API
+🧾 Overview
+
+This project implements a backend module where B2B agents can:
+
+Register
+
+Login (JWT authentication)
+
+Search hotels (3rd-party API integration)
+
+Book hotels (end-to-end booking workflow)
+
+Built using:
+
+.NET 8 Web API
+
+SQL Server
+
+Entity Framework Core
+
+Clean Architecture
+
+JWT Authentication
+
+Repository Pattern
+
+Global Exception Middleware
+
+🏗️ Architecture
+
+The project follows Clean Architecture principles:
+
+Domain
+Application
+Infrastructure
+Persistent
+WebApi
+Responsibilities
+
+Domain → Entities + Business Rules
+
+Application → Interfaces, DTOs, Wrappers, Services
+
+Infrastructure → External API integration, Security
+
+Persistent → EF Core + Repository implementations
+
+WebApi → Controllers + Middleware + DI configuration
+
+🗄️ Database Setup
+1️ Update Connection String
+
+In appsettings.json:
+
+"ConnectionStrings": {
+  "DefaultConnection": "Server=.;Database=ChandniAssignmentDb;Trusted_Connection=True;TrustServerCertificate=True"
+}
+2️ Run Migration
+
+From Package Manager Console:
+
+Add-Migration InitialCreate -StartupProject WebApi -Project Persistent
+Update-Database -StartupProject WebApi -Project Persistent
+🔐 Authentication Flow
+Register
+POST /api/agent/register
+Login
+POST /api/agent/login
+
+Returns:
+
+JWT Token
+
+AgentId
+
+Email
+
+Use token in Swagger:
+
+Bearer {your_token}
+🏨 Hotel Endpoints
+🔎 Search Hotels
+GET /api/hotels/search
+
+Parameters:
+
+city
+
+checkIn
+
+checkOut
+
+guests
+
+JWT Required ✅
+
+🛎️ Book Hotel
+POST /api/hotels/book
+
+JWT Required ✅
+
+Flow:
+
+Validate Agent
+
+Create Pending Booking
+
+Call external API (simulated)
+
+Update Booking Status
+
+Store raw API response
+
+Audit log created
+
+📜 Audit Logging
+
+The system logs:
+
+REGISTER_SUCCESS
+
+LOGIN_SUCCESS
+
+LOGIN_FAILED
+
+BOOKING_CREATED
+
+BOOKING_CONFIRMED
+
+BOOKING_FAILED
+
+All logs are stored in AuditLogs table.
+
+⚠ Global Exception Handling
+
+Implemented custom middleware:
+
+Handles DomainException → 400
+
+Handles unexpected errors → 500
+
+Returns consistent ApiResponse format
+
+📦 API Response Format
+
+All endpoints return structured response:
+
+{
+  "success": true,
+  "message": "Booking confirmed",
+  "data": {},
+  "statusCode": 200
+}
+🔗 External API Integration
+
+HotelBeds API integration structure is implemented using HttpClient.
+
+Due to third-party signature requirements (X-Signature, Timestamp, SHA256 hashing),
+the external API call is simulated for demonstration purposes.
+
+The architecture supports real integration by updating the Infrastructure layer.
+
+🧠 Assumptions Made
+
+External HotelBeds signature authentication was abstracted.
+
+Unit of Work pattern was not introduced to avoid overengineering.
+
+Single occupancy room assumed for booking.
+
+Booking price simulated for demo purposes.
+
+🚀 How To Run
+
+Clone repository
+
+Update connection string
+
+Run database migration
+
+Run WebApi project
+
+Open Swagger
+
+Register → Login → Authorize
+
+Test search and booking endpoints
+
+✅ Features Implemented
+
+Clean Architecture
+
+Repository Pattern
+
+JWT Authentication
+
+Role-based secured endpoints
+
+Structured API response wrapper
+
+Audit Logging
+
+Global Exception Middleware
+
+Swagger Authorization
+
+📌 Final Notes
+
+This implementation focuses on:
+
+Proper layering
+
+Maintainability
+
+Clear separation of concerns
+
+Production-ready API structure
+
+🎯 End

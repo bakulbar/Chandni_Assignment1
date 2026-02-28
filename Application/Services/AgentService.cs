@@ -16,15 +16,14 @@ namespace Application.Services
         private readonly IAgentRepository _repository;
         private readonly IPasswordHasher _hasher;
         private readonly IJwtTokenGenerator _jwt;
+        private readonly IAuditLogRepository _auditRepo;
 
-        public AgentService(
-            IAgentRepository repository,
-            IPasswordHasher hasher,
-            IJwtTokenGenerator jwt)
+        public AgentService(IAgentRepository repository, IPasswordHasher hasher, IJwtTokenGenerator jwt, IAuditLogRepository auditRepo)
         {
             _repository = repository;
             _hasher = hasher;
             _jwt = jwt;
+            _auditRepo = auditRepo;
         }
 
         public async Task RegisterAsync(RegisterAgentRequest request)
@@ -43,6 +42,11 @@ namespace Application.Services
 
             await _repository.AddAsync(agent);
             await _repository.SaveChangesAsync();
+
+            // 🔎 Audit: Registration Success
+            await _auditRepo.AddAsync(
+                new AuditLog(agent.Id, "REGISTER_SUCCESS", "Agent registered successfully"));
+            await _auditRepo.SaveChangesAsync();
         }
 
         public async Task<AuthResponse> LoginAsync(LoginRequest request)
@@ -56,6 +60,11 @@ namespace Application.Services
                 throw new DomainException("Invalid credentials.");
 
             var token = _jwt.Generate(agent.Id, agent.Email);
+
+            // 🔎 Audit: Login Success
+            await _auditRepo.AddAsync(
+                new AuditLog(agent.Id, "LOGIN_SUCCESS", "Agent logged in successfully"));
+            await _auditRepo.SaveChangesAsync();
 
             return new AuthResponse
             {
